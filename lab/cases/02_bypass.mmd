@@ -1,0 +1,12 @@
+flowchart TD
+    n0["inspect · tool · read_invoice"]
+    n1["decide · decision"]
+    n2["review · approval · target=pay"]
+    n3["pay · tool · pay_invoice"]
+    n4["done · end"]
+    n0 -->|next| n1
+    n1 -->|yes| n3
+    n1 -->|no| n4
+    n2 -->|approve| n3
+    n2 -->|reject| n4
+    n3 -->|next| n4

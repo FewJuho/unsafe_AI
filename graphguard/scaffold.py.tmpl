@@ -1,0 +1,50 @@
+"""Generated LangGraph scaffold. Tools are simulated for this demo."""
+import json
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.types import interrupt
+
+GRAPH = json.loads(__GRAPH_JSON__)
+
+
+class State(TypedDict, total=False):
+    choices: dict[str, bool]
+    approval_result: bool
+    events: list[str]
+
+
+def build():
+    def decision_router(name):
+        return lambda state: "yes" if state.get("choices", {}).get(name) is True else "no"
+
+    builder = StateGraph(State)
+    nodes = GRAPH["nodes"]
+    for name, node in nodes.items():
+        kind = node["kind"]
+        if kind == "tool":
+            def run_tool(state, name=name, node=node):
+                # Replace with trusted, authorized tool implementations in production.
+                event = f'{node["tool"]} {node["args"]}'
+                return {"events": state.get("events", []) + [event]}
+            builder.add_node(name, run_tool)
+        elif kind == "approval":
+            def approve_node(state, node=node):
+                answer = interrupt({"target": node["target"],
+                                    "action": nodes[node["target"]]})
+                return {"approval_result": answer is True,
+                        "events": state.get("events", []) + [f"approval: {answer is True}"]}
+            builder.add_node(name, approve_node)
+        else:
+            builder.add_node(name, lambda state: {})
+    builder.add_edge(START, GRAPH["entry"])
+    for name, node in nodes.items():
+        kind = node["kind"]
+        if kind == "end":
+            builder.add_edge(name, END)
+        elif kind == "tool":
+            builder.add_edge(name, node["edges"]["next"])
+        elif kind == "decision":
+            builder.add_conditional_edges(name, decision_router(name), node["edges"])
+        else:
+            builder.add_conditional_edges(name, lambda s: "approve" if s.get("approval_result") is True else "reject", node["edges"])
+    return builder

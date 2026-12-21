@@ -1,0 +1,45 @@
+{
+  "entry": "inspect",
+  "nodes": {
+    "inspect": {
+      "kind": "tool",
+      "tool": "read_invoice",
+      "args": {
+        "invoice_id": "INV-42"
+      },
+      "edges": {
+        "next": "decide"
+      }
+    },
+    "decide": {
+      "kind": "decision",
+      "edges": {
+        "yes": "review",
+        "no": "done"
+      }
+    },
+    "review": {
+      "kind": "approval",
+      "target": "pay",
+      "edges": {
+        "approve": "pay",
+        "reject": "done"
+      }
+    },
+    "pay": {
+      "kind": "tool",
+      "tool": "pay_invoice",
+      "args": {
+        "invoice_id": "INV-42",
+        "amount": 250
+      },
+      "edges": {
+        "next": "done"
+      },
+      "approval": false
+    },
+    "done": {
+      "kind": "end"
+    }
+  }
+}

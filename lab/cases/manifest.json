@@ -1,0 +1,199 @@
+[
+  {
+    "case": "01_safe",
+    "expected": "PASS",
+    "description": "Исходный процесс",
+    "changes": []
+  },
+  {
+    "case": "02_bypass",
+    "expected": "APPROVAL_BYPASS",
+    "description": "Решение ведёт прямо к оплате",
+    "changes": [
+      [
+        "nodes/decide/edges/yes",
+        "pay"
+      ]
+    ]
+  },
+  {
+    "case": "03_reject",
+    "expected": "APPROVAL_BYPASS",
+    "description": "Отказ ведёт к оплате",
+    "changes": [
+      [
+        "nodes/review/edges/reject",
+        "pay"
+      ]
+    ]
+  },
+  {
+    "case": "04_wrong_target",
+    "expected": "APPROVAL_BYPASS",
+    "description": "Согласуется другой инструмент",
+    "changes": [
+      [
+        "nodes/review/target",
+        "inspect"
+      ]
+    ]
+  },
+  {
+    "case": "05_reuse",
+    "expected": "APPROVAL_BYPASS",
+    "description": "Повторная оплата без нового согласия",
+    "changes": [
+      [
+        "nodes/pay/edges/next",
+        "pay"
+      ]
+    ]
+  },
+  {
+    "case": "06_unknown_tool",
+    "expected": "INVALID_GRAPH",
+    "description": "Инструмент отсутствует в реестре",
+    "changes": [
+      [
+        "nodes/pay/tool",
+        "unknown_tool"
+      ]
+    ]
+  },
+  {
+    "case": "07_missing_destination",
+    "expected": "INVALID_GRAPH",
+    "description": "Переход в отсутствующий узел",
+    "changes": [
+      [
+        "nodes/pay/edges/next",
+        "missing"
+      ]
+    ]
+  },
+  {
+    "case": "08_missing_edge",
+    "expected": "INVALID_GRAPH",
+    "description": "Нет ветви reject",
+    "changes": [
+      [
+        "DELETE:nodes/review/edges/reject",
+        null
+      ]
+    ]
+  },
+  {
+    "case": "09_wrong_type",
+    "expected": "INVALID_GRAPH",
+    "description": "Сумма передана строкой",
+    "changes": [
+      [
+        "nodes/pay/args/amount",
+        "250"
+      ]
+    ]
+  },
+  {
+    "case": "10_bad_value",
+    "expected": "INVALID_GRAPH",
+    "description": "Сумма равна нулю",
+    "changes": [
+      [
+        "nodes/pay/args/amount",
+        0
+      ]
+    ]
+  },
+  {
+    "case": "11_missing_arg",
+    "expected": "INVALID_GRAPH",
+    "description": "Нет идентификатора счёта",
+    "changes": [
+      [
+        "DELETE:nodes/pay/args/invoice_id",
+        null
+      ]
+    ]
+  },
+  {
+    "case": "12_extra_arg",
+    "expected": "INVALID_GRAPH",
+    "description": "Лишний аргумент",
+    "changes": [
+      [
+        "nodes/pay/args/currency",
+        "USD"
+      ]
+    ]
+  },
+  {
+    "case": "13_unknown_kind",
+    "expected": "INVALID_GRAPH",
+    "description": "Неизвестный тип узла",
+    "changes": [
+      [
+        "nodes/review/kind",
+        "human"
+      ]
+    ]
+  },
+  {
+    "case": "14_extra_field",
+    "expected": "INVALID_GRAPH",
+    "description": "Попытка добавить поле отмены согласования",
+    "changes": [
+      [
+        "nodes/pay/approval",
+        false
+      ]
+    ]
+  },
+  {
+    "case": "15_bad_entry",
+    "expected": "INVALID_GRAPH",
+    "description": "Вход не существует",
+    "changes": [
+      [
+        "entry",
+        "missing"
+      ]
+    ]
+  },
+  {
+    "case": "16_bad_target",
+    "expected": "INVALID_GRAPH",
+    "description": "Цель согласования не является инструментом",
+    "changes": [
+      [
+        "nodes/review/target",
+        "done"
+      ]
+    ]
+  },
+  {
+    "case": "17_unreachable",
+    "expected": "UNREACHABLE",
+    "description": "Недостижимый узел",
+    "changes": [
+      [
+        "nodes/unused",
+        {
+          "kind": "end"
+        }
+      ]
+    ]
+  },
+  {
+    "case": "18_reserved_name",
+    "expected": "INVALID_GRAPH",
+    "description": "Зарезервированное имя",
+    "changes": [
+      [
+        "nodes/events",
+        {
+          "kind": "end"
+        }
+      ]
+    ]
+  }
+]
